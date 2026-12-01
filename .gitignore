@@ -12,6 +12,10 @@ build/
 out/
 cache/
 
+# Foundry
+contracts/broadcast/*/31337/
+.anvil/
+
 # OS / editor
 .DS_Store
 Thumbs.db
