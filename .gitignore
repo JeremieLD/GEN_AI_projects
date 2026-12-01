@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+
+# Secrets / local config (keep .env.example)
+.env
+.env.*
+!.env.example
+
+# Build outputs
+dist/
+build/
+out/
+cache/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
