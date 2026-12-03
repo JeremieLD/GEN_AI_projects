@@ -20,3 +20,5 @@ contracts/broadcast/*/31337/
 .DS_Store
 Thumbs.db
 .vscode/
+# Submission build (scripts/package.mjs)
+submission/

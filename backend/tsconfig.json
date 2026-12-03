@@ -1,0 +1,17 @@
+{
+  // Type-check only (npm run typecheck). Node 24 runs the .ts files directly by stripping types.
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "types": ["node"],
+    "strict": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    // Rejects syntax Node's type stripping cannot run (parameter properties, enums...): ISSUES_LOG I-5
+    "erasableSyntaxOnly": true,
+    "skipLibCheck": true
+  },
+  "include": ["src", "test"]
+}

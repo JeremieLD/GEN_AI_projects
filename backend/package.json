@@ -7,6 +7,15 @@
     "node": ">=24"
   },
   "scripts": {
-    "test": "node --test"
+    "start": "node --env-file=.env src/server.ts",
+    "test": "node --test",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "viem": "^2.58.8"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "typescript": "^5.9.3"
   }
 }

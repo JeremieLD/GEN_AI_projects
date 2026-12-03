@@ -7,6 +7,8 @@ libs = ["lib"]
 solc_version = "0.8.24"
 optimizer = true
 optimizer_runs = 200
+# The deploy script writes the contract addresses to backend/.env
+fs_permissions = [{ access = "write", path = "../backend" }]
 
 [fuzz]
 runs = 256

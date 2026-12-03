@@ -39,7 +39,7 @@ This is the plan the team will follow. It started from the AI draft in [`prompts
 | Q2 | Boundary price display | Rounded **up** to the next cent. This is the cautious choice for the borrower. |
 | Q3 | Fractions of a token | Not supported. Quantity is a whole number of tokens. |
 | Q4 | Same block when comparing prices | The position is read once and its block number N is kept. Every scenario request passes `block=N` (see §3). |
-| Q5 | Invalid price input | We reject an empty field, anything that is not a number, a price ≤ 0, and more than 2 decimals. One message covers all cases: "Enter a positive price with at most 2 decimals". |
+| Q5 | Invalid price input | We reject an empty field, anything that is not a number, a price ≤ 0, and more than 2 decimals. One message covers all cases: "Enter a positive price with at most 2 decimals". The accepted format is digits with an optional `.` and 1 or 2 decimals, and spaces around the value are ignored. We reject `,` as a decimal separator, signs, and exponent notation such as `1e3`. |
 | Q6 | What to clear on an invalid price | The status, health factor, boundary price and adjusted value are all cleared. |
 
 **Formulas, all in integers.** Let q be the quantity, p the price in cents, t the threshold percent and D the debt in cents.
@@ -47,7 +47,7 @@ This is the plan the team will follow. It started from the AI draft in [`prompts
 | Value | Integer formula |
 |---|---|
 | Status | Compare `q·p·t` with `D·100` *before rounding*: smaller gives "Below threshold", equal gives "At boundary", larger gives "Above threshold". |
-| Adjusted value, in cents | `q·p·t / 100` |
+| Adjusted value, in cents, rounded half-up | `(q·p·t + 50) / 100` (display only; the status never uses it) |
 | Health factor × 100, rounded half-up | `(2·q·p·t + D) / (2·D)` |
 | Boundary price, in cents, rounded up | `(D·100 + q·t − 1) / (q·t)` |
 | When D = 0 | No division. The status is "No debt", and the health factor and boundary price are `null`. |
@@ -61,8 +61,18 @@ This is the plan the team will follow. It started from the AI draft in [`prompts
 
 | Error | HTTP code | What the page shows |
 |---|---|---|
-| Invalid price | 400 | The input message from Q5. The previous result is cleared. |
+| Invalid price, invalid `block`, or a block not mined yet | 400 | The input message from Q5. The previous result is cleared. |
 | Unknown `id` | 400 | An error message |
+| No contract at this address at this block | 404 | "Check the deployment" |
+| The node is up but cannot serve the requested block | 409 | "Reload the position to use the latest block" (added in T7, ISSUES_LOG I-6) |
+
+Every error body is `{ "error": "<message>", "code": "<CODE>" }`. The frontend chooses its recovery action from `code`, not from the HTTP status (added in T9, ISSUES_LOG I-8):
+
+| Code | Frontend action |
+|---|---|
+| `INVALID_PRICE` | Show the message under the price input |
+| `BLOCK_NOT_MINED`, `BLOCK_UNAVAILABLE` | Offer "Reload position at latest block" |
+| `NODE_UNAVAILABLE`, `WRONG_NETWORK`, `NO_CONTRACT`, `API_UNREACHABLE` (client side) | Offer Retry |
 | Wrong chain ID, or the node can't be reached | 503 | "Position unavailable" with a **Retry** button. No stale result stays on screen. |
 
 ## 4. Tasks
